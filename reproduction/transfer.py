@@ -7,6 +7,7 @@ from statistics import mean
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reproduction.effectiveness import ROOT, SYN, REAL, LOADS, BUDGETS, save
+from tangco.evaluation.intervals import counts, interval
 from tangco.evaluation import select
 
 OUT = ROOT / "build/transfer"
@@ -45,7 +46,7 @@ def evaluate(method):
             raise ValueError("Mismatched target loads")
         scores, audit = select(rows, ("instance", method), with_tlr=False)
         target = dict(network=n, realization=r, load=l, budget=b, source=source)
-        data.append(dict(**target, **scores, delta=scores[method]-scores["heur"],
+        data.append(dict(**target, **scores, **interval([x[-1] for x in audit if x[0] == method], scores["heur"]),
                          gap_to_instance=scores[method]-scores["instance"]))
         for name, seed, candidate, fallback, auc in audit:
             choices.append(dict(**target, method=name, seed=seed, candidate=candidate,
@@ -59,9 +60,21 @@ def summary(data):
             group = [x for x in data if x["network"] in nets and load in (x["load"], "All")]
             yield dict(target=kind, load=load, n=len(group),
                        **{m:mean(x[m] for x in group) for m in ("heur","global","instance","delta")},
-                       wins=sum(x["delta"] > 1e-12 for x in group),
-                       ties=sum(abs(x["delta"]) <= 1e-12 for x in group),
-                       losses=sum(x["delta"] < -1e-12 for x in group))
+                       **counts(group))
+
+
+def family_intervals(choices):
+    # A source policy is evaluated twice. Average its two targets within seed.
+    groups = defaultdict(lambda: defaultdict(list))
+    for x in choices:
+        if x["method"] in ("family", "heur"):
+            groups[x["load"], x["source"], x["network"]][x["method"], x["seed"]].append(x["report_auc"])
+    for (load, source, network), samples in groups.items():
+        if any(len(v) != 2 for v in samples.values()):
+            raise ValueError("Expected two targets per family seed")
+        trained = [mean(samples["family", i]) for i in range(5)]
+        yield dict(load=load, source=source, network=network,
+                   **interval(trained, mean(samples["heur", ""])))
 
 
 def matrix(data, global_data):
@@ -93,13 +106,21 @@ def main():
     save("global_choices", choices, OUT)
     stats = list(summary(data))
     save("global_summary", stats, OUT)
-    table("global", ["Targets", "Load", "$n$", "Heur.*", "Global", "Instance", "W/T/L"],
+    table("global", ["Targets", "Load", "$n$", "Heur.*", "Global", "Instance", "W/I/L"],
           [[x["target"], x["load"].title(), str(x["n"])] +
            [f"{x[m]:.4f}" for m in ("heur","global","instance")] +
-           [f'{x["wins"]}/{x["ties"]}/{x["losses"]}'] for x in stats])
+           [f'{x["wins"]}/{x["inconclusive"]}/{x["losses"]}'] for x in stats])
     family, choices = evaluate("family")
     save("family", family, OUT)
     save("family_choices", choices, OUT)
+    pairs = list(family_intervals(choices))
+    save("family_intervals", pairs, OUT)
+    totals = []
+    for load in FAMILY_LOADS:
+        for within in (True, False):
+            subset = [r for r in pairs if r["load"] == load and (r["source"] == r["network"]) == within]
+            totals.append(dict(load=load, scope="within" if within else "cross", n=len(subset), **counts(subset)))
+    save("family_summary", totals, OUT)
     rows = list(matrix(family, data))
     save("matrix", rows, OUT)
     for load in FAMILY_LOADS:

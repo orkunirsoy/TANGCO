@@ -8,9 +8,9 @@ class Transfer(unittest.TestCase):
         rows, choices = t.evaluate("global")
         self.assertEqual(len(rows), 135)
         self.assertEqual(len(choices), 135 * (1 + 3 + 5))
-        totals = {r["target"]: (r["wins"], r["ties"], r["losses"])
+        totals = {r["target"]: (r["wins"], r["inconclusive"], r["losses"])
                   for r in t.summary(rows) if r["load"] == "All"}
-        self.assertEqual(totals, {"Real": (36, 3, 6), "Synthetic": (90, 0, 0)})
+        self.assertEqual(totals, {"Real": (24, 20, 1), "Synthetic": (84, 6, 0)})
 
     def test_figure_one_overlap(self):
         figure, _ = evaluate()

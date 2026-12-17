@@ -9,13 +9,14 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reproduction.effectiveness import ROOT, SYN, REAL, LOADS, BUDGETS, cells, save
 from reproduction.transfer import key, read
+from tangco.evaluation.intervals import counts, interval
 from tangco.evaluation import select
 
 OUT = ROOT / "build/rules"
 PAIR = ("uniform", "pareto")
 
 
-def compare():
+def compare(intervals_out=None):
     groups = defaultdict(list)
     pla = {(n, "01" if n in SYN else "", l, b)
            for n in (*SYN, *REAL) for l in LOADS for b in BUDGETS}
@@ -47,6 +48,17 @@ def compare():
         methods = ("global", "instance") + (("rule",) if target in pla else ())
         result, audit = select(rows, methods, with_tlr=target in tlr)
         ident = dict(network=n, realization=r, load=l, budget=b)
+        if intervals_out is not None:
+            samples = {"heur":result["heur"]}
+            for method in methods:
+                samples["pla" if method == "rule" else method] = [x[-1] for x in audit if x[0] == method]
+            if target in tlr:
+                samples["tlr"] = result["tlr"]
+            for rule in ("pla", "tlr"):
+                if rule in samples:
+                    for other in ("heur", "global", "instance"):
+                        intervals_out.append(dict(**ident, rule=rule, reference=other,
+                                                  **interval(samples[rule], samples[other])))
         scores.append(dict(**ident, heur=result["heur"], **{"global": result["global"]},
                            tlr=result.get("tlr", ""), pla=result.get("rule", ""),
                            instance=result["instance"]))
@@ -96,7 +108,7 @@ def fits():
     return summary
 
 
-def comparisons(scores):
+def comparisons(scores, intervals):
     for rule in ("tlr", "pla"):
         for target, networks in (("real", REAL), ("synthetic", SYN)):
             group = [r for r in scores if r["network"] in networks and r[rule] != ""]
@@ -105,9 +117,9 @@ def comparisons(scores):
                 yield dict(rule=rule, target=target, reference=other, n=len(delta),
                            mean_auc=mean(r[rule] for r in group),
                            reference_auc=mean(r[other] for r in group),
-                           mean_delta=mean(delta), wins=sum(d > 1e-12 for d in delta),
-                           ties=sum(abs(d) <= 1e-12 for d in delta),
-                           losses=sum(d < -1e-12 for d in delta))
+                           mean_delta=mean(delta),
+                           **counts([r for r in intervals if r["network"] in networks
+                                     and r["rule"] == rule and r["reference"] == other]))
 
 
 def preview(scores, summary):
@@ -135,10 +147,12 @@ def preview(scores, summary):
 
 
 if __name__ == "__main__":
-    scores, params = compare()
+    intervals = []
+    scores, params = compare(intervals)
+    save("intervals", intervals, OUT)
     summary = fits()
     save("comparison", scores, OUT)
-    save("summary", list(comparisons(scores)), OUT)
+    save("summary", list(comparisons(scores, intervals)), OUT)
     save("selected_pla", params, OUT)
     save("fits", summary, OUT)
     preview(scores, summary)

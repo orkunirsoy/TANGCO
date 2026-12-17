@@ -36,9 +36,9 @@ class Benchmark(unittest.TestCase):
         data, summary = r.compute()
         self.assertEqual(len(data),62)
         for row in summary:
-            self.assertEqual(row["n"],row["wins"]+row["ties"]+row["losses"])
+            self.assertEqual(row["n"],row["wins"]+row["inconclusive"]+row["losses"])
         attack, = [x for x in summary if x["method"]=="random_trained"]
-        self.assertEqual((attack["wins"],attack["ties"],attack["losses"]),(9,1,0))
+        self.assertEqual((attack["wins"],attack["inconclusive"],attack["losses"]),(8,2,0))
 
     def test_robustness_selection(self):
         choices = []

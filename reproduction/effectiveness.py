@@ -2,11 +2,12 @@
 import csv
 from collections import defaultdict
 from pathlib import Path
-from statistics import mean, stdev, pstdev
+from statistics import mean, pstdev
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from tangco.evaluation.intervals import counts, interval
 from tangco.evaluation import ANCHORS, fallback, select
 
 OUT = ROOT / "build" / "effectiveness"
@@ -49,12 +50,9 @@ def cells():
         bars = {"gnn_" + a: mean(h[a] if fallback(r) else float(r["report_auc"])
                                 for r in rows if r["method"] == "instance" and r["candidate"] == a)
                 for a in ANCHORS}
-        delta = scores["instance"] - scores["heur"]
-        # Two-sided 95% t interval over the five independent training seeds (df=4).
-        radius = 2.7764451052 * stdev(x[-1] for x in audit[1:]) / 5**0.5
-        results.append(dict(**ident, heuristic=audit[0][2], **scores, delta=delta,
-                            gain_pct=100*delta/scores["heur"], lower=delta-radius,
-                            upper=delta+radius, **h, **bars))
+        ci = interval([x[-1] for x in audit[1:]], scores["heur"])
+        results.append(dict(**ident, heuristic=audit[0][2], **scores, **ci,
+                            gain_pct=100*ci["delta"]/scores["heur"], **h, **bars))
     return results, decisions
 
 
@@ -123,7 +121,9 @@ if __name__ == "__main__":
         save(name,rows)
     latex(summary)
     plot(bars)
-    for labels in SYN, REAL:
+    totals = []
+    for target, labels in (("synthetic", SYN), ("real", REAL)):
         group = [r for r in data if r["network"] in labels]
-        print(len(group), "cases,", sum(r["delta"]>1e-12 for r in group), "wins,",
-              sum(r["lower"]>1e-12 for r in group), "intervals above zero")
+        totals.append(dict(target=target, n=len(group), **counts(group)))
+        print(totals[-1])
+    save("summary", totals)

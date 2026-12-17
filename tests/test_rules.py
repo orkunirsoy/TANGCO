@@ -7,7 +7,8 @@ from tangco.rules import pla, tlr
 
 class Rules(unittest.TestCase):
     def test_matched_targets(self):
-        data, selected = rules.compare()
+        intervals = []
+        data, selected = rules.compare(intervals)
         self.assertEqual((len(data), len(selected)), (110, 450))
         fig, _ = evaluate()
         shared = [r for r in data if r["pla"] != "" and r["tlr"] != ""]
@@ -16,8 +17,13 @@ class Rules(unittest.TestCase):
             ref = fig[row["load"], row["network"]]
             for m in ("heur", "global", "tlr", "instance", "pla"):
                 self.assertAlmostEqual(row[m], ref["rule" if m == "pla" else m], places=12)
-        for row in rules.comparisons(data):
-            self.assertEqual(row["n"], row["wins"] + row["ties"] + row["losses"])
+        for row in rules.comparisons(data, intervals):
+            self.assertEqual(row["n"], row["wins"] + row["inconclusive"] + row["losses"] + row["unavailable"])
+            if row["rule"] == "tlr" and row["reference"] == "heur":
+                self.assertEqual(row["unavailable"], row["n"])
+            if (row["rule"], row["target"], row["reference"]) == ("pla", "real", "instance"):
+                self.assertEqual((row["wins"], row["inconclusive"], row["losses"]), (15, 17, 13))
+                self.assertEqual((row["mean_wins"], row["mean_ties"], row["mean_losses"]), (18, 3, 24))
         for row in data:
             if row["realization"] == "01":
                 self.assertEqual(row["tlr"], "")

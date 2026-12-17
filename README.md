@@ -1,8 +1,12 @@
 # TANGCO
 
-## How to read the win, tie and loss counts
+## How to read wins, inconclusive results and losses
 
-Each graph, load and budget combination counts once. For each method, first select candidates within each training seed, then average the selected reporting AUCs. Compare these unrounded means. An absolute difference of at most 1e-12 counts as a tie. The counts describe which mean is larger. They do not test statistical significance. RQ1 reports training-seed confidence intervals separately.
+Use the two-sided 95% confidence interval for the absolute AUC difference (first method minus reference). Count a win when the lower bound is positive, a loss when the upper bound is negative, and an inconclusive result when the interval includes zero. Inconclusive results do not establish equivalence.
+
+Select within each training seed before computing the interval. Use a one-sample t interval against a fixed score and a Welch interval for independently trained methods. Treat the single T-LR fit as fixed. T-LR versus Heur.* has no training-seed interval, so mark it unavailable. These pointwise intervals measure training variation conditional on the graphs, loads and failure sets. They do not adjust for multiple comparisons or quantify uncertainty across failure sets.
+
+The summary CSVs retain descriptive counts in mean_wins, mean_ties and mean_losses. Only those counts use a numerical tie tolerance of 1e-12. Each graph, load and budget counts once. For the family transfer matrix, average both held-out graphs within each source training seed before forming a single interval per matrix entry. A zero sample variance contributes zero to the estimated standard error.
 
 ## Reproduce Figure 1
 
@@ -27,7 +31,7 @@ The five networks each have uniform and Pareto loads at budget ratio 0.75. In `s
 
 1. For instance TANGCO and No-GNN, retain the learned allocation only if its validation AUC exceeds the anchor's on the training band (attack seed 456, 30 samples per point). Otherwise substitute the anchor's selection and reporting scores.
 2. Within each training seed choose the higher selection AUC of the Uniform and LR-FSA candidates. For Parametric Local Allocation (PLA, stored as `rule` in the CSV files), fitted by CMA-ES, these labels identify search bands. For Heur.* choose among Uniform, Degree, Load and LR-FSA. Exact ties follow the order listed.
-3. Report the selected candidate's AUC on a separate set of failures. Selection uses attack seed 20261004 and reporting uses 999, each with 100 samples at each of 101 fractions from 0 to 0.5. Average the selected scores across three global seeds or five instance, PLA and No-GNN seeds. Bold entries use the unrounded scores.
+3. Report the selected candidate's AUC on a separate set of failures. Selection uses attack seed 20261004 and reporting uses 999, each with 100 samples at each of 101 fractions from 0 to 0.5. Average the selected scores across three global seeds or five instance, PLA and No-GNN seeds. Bold marks the highest unrounded mean AUC. It does not indicate a confidence interval result.
 
 ### (b) Time to selected allocation
 
@@ -57,7 +61,7 @@ Run `python3 reproduction/transfer.py` from the repository root. The script writ
 - `results/transfer/global.csv` contains the 10,000-iteration model's two anchors for three training seeds. Training sampled uniform and Pareto loads. The bimodal rows test a load distribution unseen during training.
 - `results/transfer/family.csv` contains five training seeds per anchor for each source family under uniform and Pareto loads at budget ratio 0.75. Each policy trained on realizations 1–8 of one family. The matrices average the AUC difference from Heur.* on realizations 9 and 10 of each target family. The diagonal measures within-family transfer.
 - For each target and training seed, select the higher AUC anchor on attack seed 20261004 and report its AUC on 999. Transferred policies use no target-side training or validation fallback. They still require target simulations for selection. Heur.* and Instance use the same targets and scores as RQ1.
-- `global_summary.csv` gives each graph, load and budget combination equal weight. It covers five real graphs and ten synthetic graphs at three loads and three budgets. A tie means an absolute AUC difference of at most 1e-12. The synthetic subset matches the family comparison.
+- `global_summary.csv` gives each graph, load and budget combination equal weight. It covers five real graphs and ten synthetic graphs at three loads and three budgets. See `family_intervals.csv` and `family_summary.csv` for the matrix comparisons against Heur.*. The synthetic subset matches the family comparison.
 
 ## RQ4. Message-passing depth
 
@@ -87,7 +91,7 @@ For the nonlinear analysis, run `Rscript --vanilla reproduction/nonlinear.R` aft
 - T-LR fits a single exponent per target by bounded Brent searches on five equal subintervals of [0.25, 1.25]. The search uses training failures. `tlr.csv` records the exponent and reporting AUC. It covers uniform and Pareto loads at budget ratio 0.75 on real networks and synthetic realizations 9 and 10.
 - PLA (Parametric Local Allocation) raises risk, degree and load to powers a, b and c. It normalizes each vector separately and mixes the shares with nonnegative weights alpha, beta and gamma that sum to one. Multiplying by the budget gives the final allocation. T-LR is the special case with all weight on risk. CMA-ES fits PLA directly on each target. The rules use simulator rewards, not regression coefficients from TANGCO.
 - `pla.csv` contains parameters and scores for two training bands and five seeds in each of 90 conditions. Choose the band separately per seed on 20261004 and average the selected AUCs on 999. `selected_pla.csv` lists the winning parameters. See `src/tangco/rules.py` for both allocation functions.
-- `comparison.csv` joins these scores to RQ1 and RQ2 by graph, realization, load and budget. `global_r01.csv` adds the global scores for synthetic realization 1 used by PLA. Only ten real-network conditions have both fitted rules. A blank indicates that the rule has no matching result in this evaluation. `summary.csv` compares each rule to the reference methods on its own grid, with ties within 1e-12 AUC.
+- `comparison.csv` joins these scores to RQ1 and RQ2 by graph, realization, load and budget. `global_r01.csv` adds the global scores for synthetic realization 1 used by PLA. Only ten real-network conditions have both fitted rules. A blank indicates that the rule has no matching result in this evaluation. `summary.csv` compares each rule to the reference methods on its own grid. The per-condition bounds and classifications are in `intervals.csv`.
 
 ## Robustness checks
 

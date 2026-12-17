@@ -7,6 +7,7 @@ from statistics import mean
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reproduction.effectiveness import ROOT, SYN, REAL, save, cells
+from tangco.evaluation.intervals import counts, interval
 from tangco.evaluation import ANCHORS, HEURISTICS, select
 
 OUT = ROOT / "build/robustness"
@@ -18,7 +19,7 @@ def read(name):
         return list(csv.DictReader(f))
 
 
-def compute(choices_out=None):
+def compute(choices_out=None, intervals_out=None):
     glob, inst = defaultdict(list), defaultdict(list)
     for records, dest in [(read("global"),glob), (read("instance"),inst)]:
         for r in records:
@@ -46,6 +47,7 @@ def compute(choices_out=None):
         if r["realization"] in ("","01") and r["load"]=="uniform" and r["budget"]==.75:
             frozen[r["network"]].append(r)
     results = []
+    comparisons = defaultdict(list)
     for (case,net), rows in sorted(glob.items()):
         local = inst[case,net]
         if len(local)!=10 or {(r["anchor"],int(r["seed"])) for r in local}!={(a,i) for a in ANCHORS for i in range(5)}:
@@ -70,12 +72,19 @@ def compute(choices_out=None):
                                         candidate=pick,fallback=used,auc=auc))
         result = dict(case=case, network=net, heuristic=audit[0][2], **values,
                       global_delta=values["global"]-values["heur"])
+        samples = {m:[x[-1] for x in audit if x[0] == m] for m in methods}
         for a in ANCHORS:
-            result["instance_"+a] = mean(float(r["auc"]) for r in local if r["anchor"]==a)
+            samples["instance_"+a] = [float(r["auc"]) for r in local if r["anchor"]==a]
         result["random_trained"] = ""
         if case=="maxload":
-            result["random_trained"] = mean(h[r["anchor"]] if r["fallback"] else
-                attack[net,r["anchor"],r["seed"]] for r in frozen[net])
+            samples["random_trained"] = [h[r["anchor"]] if r["fallback"] else
+                attack[net,r["anchor"],r["seed"]] for r in frozen[net]]
+        for method, sample in samples.items():
+            result[method] = mean(sample)
+            ci = interval(sample, result["heur"])
+            comparisons[case, method].append(ci)
+            if intervals_out is not None:
+                intervals_out.append(dict(case=case, network=net, method=method, **ci))
         results.append(result)
     summary = []
     for case in CASES:
@@ -90,19 +99,20 @@ def compute(choices_out=None):
             summary.append(dict(case=case,method=method,n=len(group),
                                 mean_heur=mean(r["heur"] for r in group),
                                 mean_auc=mean(r[method] for r in group),mean_delta=mean(delta),
-                                wins=sum(v>1e-12 for v in delta),ties=sum(abs(v)<=1e-12 for v in delta),
-                                losses=sum(v< -1e-12 for v in delta)))
+                                **counts(comparisons[case, method])))
     return results,summary
 
 
 if __name__=="__main__":
     audit=[]
-    results,summary=compute(audit)
+    intervals = []
+    results,summary=compute(audit, intervals)
+    save("intervals", intervals, OUT)
     save("choices",audit,OUT)
     save("networks",results,OUT)
     save("summary",summary,OUT)
     for r in summary:
-        print(r["case"], r["method"], f'{r["mean_delta"]:+.5f}', r["wins"],r["ties"],r["losses"])
+        print(r["case"], r["method"], f'{r["mean_delta"]:+.5f}', r["wins"],r["inconclusive"],r["losses"])
 
     labels = ["Betweenness loads","Degree split","Residual capacity split",
               "TNTP traffic loads","ACTIVSg demand","Chicago traffic, 0.75",
@@ -124,8 +134,8 @@ if __name__=="__main__":
     attack, = [r for r in summary if r["method"]=="random_trained"]
     trained, = [r for r in summary if r["case"]=="maxload" and r["method"]=="instance"]
     def record(r):
-        return f'{r["mean_auc"]:.4f} ({r["wins"]}/{r["ties"]}/{r["losses"]})'
+        return f'{r["mean_auc"]:.4f} ({r["wins"]}/{r["inconclusive"]}/{r["losses"]})'
     (OUT/"maxload.tex").write_text(
-        "Highest-load attack, mean AUC (wins/ties/losses against Heur.*): "
+        r"Highest-load attack, mean AUC (wins/inconclusive/losses by 95\% CI against Heur.*): "
         + record(attack) + " with allocations frozen after random-failure training, "
         + record(trained) + " after targeted training.")
