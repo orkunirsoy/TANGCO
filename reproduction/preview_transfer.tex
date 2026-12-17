@@ -1,0 +1,24 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{booktabs}
+\begin{document}
+\begin{minipage}{6.7in}
+\centering
+\textbf{Transfer to real and synthetic networks}\par\medskip
+\small\input{global.tex}\par\medskip
+\raggedright
+Mean reporting AUC across $n$ graph, load and budget combinations.
+W/T/L counts Global wins, ties and losses against Heur.*.
+Each load covers three budgets on five real networks and two graphs from each of five synthetic families.
+Global trained on uniform and Pareto loads. Bimodal loads test generalization to a new load distribution.\par
+\IfFileExists{uniform.tex}{
+\centering
+\bigskip\textbf{Transfer across synthetic families at budget ratio 0.75}\par
+\medskip Uniform loads\par\smallskip\input{uniform.tex}\par
+\medskip Pareto loads\par\smallskip\input{pareto.tex}\par
+\medskip\raggedright
+Entries give the mean AUC difference from Heur.* on target realizations 9 and 10.
+Columns identify the target. Each family policy trained on realizations 1 through 8 of the source family.
+Global and Instance use the same target graphs for comparison.\par
+}{}
+\end{minipage}
+\end{document}

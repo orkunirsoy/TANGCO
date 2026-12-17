@@ -1,0 +1,33 @@
+\documentclass[border=10pt]{standalone}
+\usepackage{booktabs}
+\begin{document}
+\begin{minipage}{6.9in}
+\centering
+\textbf{How much of the learned allocation does local risk explain?}\par\medskip
+\small\setlength{\tabcolsep}{4pt}
+\input{fits.tex}\par\medskip
+\raggedright
+Each entry is the mean in-sample $R^2$ for log spare space relative to the network mean.
+The first model uses log local risk. Successive columns add $\log(1+d)$, log load and core number.
+We average over learned allocations within a graph, then over graphs.
+Two anchor fallbacks are excluded from the fits.\par\bigskip
+\centering
+\IfFileExists{nonlinear.tex}{
+\textbf{Does the shape of the risk and degree relationship matter?}\par\medskip
+\input{nonlinear.tex}\par\medskip
+\raggedright
+Mean in-sample $R^2$ using the same two predictors throughout. The additive model
+fits separate smooth curves for log risk and $\log(1+d)$. The joint model fits
+a surface that allows their effects to interact.\par\bigskip
+\centering
+}{}
+\textbf{How well do fitted rules perform on real networks?}\par\medskip
+\setlength{\tabcolsep}{6pt}\input{comparison.tex}\par\medskip
+\raggedright
+Mean reporting AUC at budget ratio 0.75. T-LR fits a single exponent on local risk.
+PLA fits a weighted sum of three budget shares, each proportional to a power of
+local risk, degree or load. Both rules are fitted on each target.
+Global uses pretrained weights. Instance trains on the target.
+All methods use the same reporting failures. The AUC comparison includes anchor fallbacks.
+\end{minipage}
+\end{document}

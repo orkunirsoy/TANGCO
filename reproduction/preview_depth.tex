@@ -1,0 +1,15 @@
+\documentclass[border=9pt]{standalone}
+\usepackage{booktabs}
+\begin{document}
+\begin{minipage}{6.5in}
+\centering
+\textbf{Message-passing depth with the Uniform anchor}\par\medskip
+\small\setlength{\tabcolsep}{5pt}\input{uniform.tex}\par\medskip
+\raggedright
+Each node starts with its own load and degree. At $K=0$, a shared MLP scores nodes independently.
+Each additional layer aggregates messages from neighbors.
+Anchor gives the AUC of equal spare space before training.
+Entries show mean AUC over five training seeds at budget ratio 0.75.
+Each synthetic family uses realization 1. We retain the anchor when the learned allocation fails to improve validation AUC.
+\end{minipage}
+\end{document}
