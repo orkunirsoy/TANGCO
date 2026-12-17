@@ -7,6 +7,8 @@ from statistics import mean
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from tangco.evaluation import select
+sys.path.insert(0, str(ROOT))
+from reproduction.figures.deadlines import aggregate, draw
 
 DATA = ROOT / "results" / "figure1"
 OUT = ROOT / "build" / "figure1"
@@ -70,8 +72,9 @@ def main():
     save("choices", ["load", "network", "method", "seed", "candidate", "fallback", "auc"], audit)
     save("figure_1a", ["load", "network", *METHODS],
          [(*key, *(v[m] for m in METHODS)) for key, v in values.items()])
-    points = deployment(values)
-    save("figure_1b", ["load", "method", "mean_seconds", "mean_auc"], points)
+    points = list(aggregate(rows("trajectories"), NETWORKS))
+    save("figure_1b", ["method", "seconds", "mean_auc", "lower", "upper", "timing_flag",
+                       *(f"seed{i}" for i in range(5))], points)
     plot(points)
 
 
@@ -92,21 +95,7 @@ def plot(points):
         return fig, ax
 
     fig, ax = panel()
-    labels = {"global": ("TANGCO$^{pre}$", "#006a9c", "D"),
-              "heur": ("Heur.*", "#465563", "s"), "rule": ("PLA", "#ae4700", "^"),
-              "instance": ("TANGCO", "#00705a", "o"), "tlr": ("T-LR", "#734b98", "P")}
-    for load, method, seconds, auc in points:
-        if load != "uniform":
-            continue
-        text, color, marker = labels[method]
-        ax.scatter(seconds, auc, marker=marker, color=color, s=74)
-        left = seconds > 30
-        ax.annotate(text, (seconds, auc), xytext=(-9 if left else 9, 0),
-                    textcoords="offset points", ha="right" if left else "left",
-                    va="center", color=color)
-    ax.set(xlim=(1, 1600), ylim=(.095, .225), xlabel="Time to selected allocation",
-           ylabel="Mean AUC (5 real networks)")
-    ax.set_xticks([1, 10, 60, 600], ["1 s", "10 s", "1 min", "10 min"])
+    draw(ax, points)
     fig.savefig(OUT / "figure_1b.pdf")
     plt.close(fig)
 

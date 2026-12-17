@@ -1,0 +1,23 @@
+{
+  "experiment": "chicago_tntp_exact_B1",
+  "condition": {
+    "load_mean": 250.0,
+    "budget_ratio": 1.0,
+    "load_dist": "tntp_chicago_exact",
+    "redistribution": "equal"
+  },
+  "eval": {"p_min": 0.0, "p_max": 0.5, "p_points": 101, "k_eval": 100, "attack_seed": 999},
+  "training": {
+    "anchors": ["uniform", "lrfsa"],
+    "train_seeds": [0, 1, 2, 3, 4],
+    "iters": 200,
+    "k_train": 32,
+    "batch_size": 32,
+    "device": "cuda",
+    "mp_layers": 3
+  },
+  "real_world": [
+    {"family": "chicago_road", "graph_type": "edgelist", "path": "data/real/chicago_road.edgelist"}
+  ],
+  "real_world_load_seeds": {"chicago_road": 1044, "default": 1044}
+}

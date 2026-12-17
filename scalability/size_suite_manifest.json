@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "design": "size_scaling_er_powl_randgeo_k8",
+  "design_seed": 20260723,
+  "target_mean_degree": 8.0,
+  "k_band": [7.2, 8.8],
+  "sizes": [2500, 5000, 10000, 20000, 40000],
+  "families": ["er", "powerlaw_cm", "random_geometric"],
+  "training": {
+    "iters": 50,
+    "warmup_discard": 3,
+    "batch_size": 32,
+    "k_train": 10,
+    "k_val": 30,
+    "budget_ratio": 0.75,
+    "load_dist": "uniform",
+    "anchor": "uniform",
+    "train_seed": 0,
+    "early_stop_patience": 0,
+    "num_threads": 16,
+    "preferred_cpu_class": "E5-2640 v4"
+  },
+  "jobs": [
+    {
+      "graph_id": "er_n2500_k8_r01",
+      "family": "er",
+      "realization_id": 1,
+      "N": 2500,
+      "target_k": 8.0,
+      "N_band": [2250, 2750],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "er_n5000_k8_r01",
+      "family": "er",
+      "realization_id": 1,
+      "N": 5000,
+      "target_k": 8.0,
+      "N_band": [4500, 5500],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "er_n10000_k8_r01",
+      "family": "er",
+      "realization_id": 1,
+      "N": 10000,
+      "target_k": 8.0,
+      "N_band": [9000, 11000],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "er_n20000_k8_r01",
+      "family": "er",
+      "realization_id": 1,
+      "N": 20000,
+      "target_k": 8.0,
+      "N_band": [18000, 22000],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "er_n40000_k8_r01",
+      "family": "er",
+      "realization_id": 1,
+      "N": 40000,
+      "target_k": 8.0,
+      "N_band": [36000, 44000],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "powerlaw_cm_n2500_k8_r01",
+      "family": "powerlaw_cm",
+      "realization_id": 1,
+      "N": 2500,
+      "target_k": 7.742251,
+      "N_band": [2250, 2750],
+      "mean_degree_band": [7.2, 8.8],
+      "gamma": 2.808784,
+      "k_min": 4,
+      "k_max": 378
+    },
+    {
+      "graph_id": "powerlaw_cm_n5000_k8_r01",
+      "family": "powerlaw_cm",
+      "realization_id": 1,
+      "N": 5000,
+      "target_k": 7.793369,
+      "N_band": [4500, 5500],
+      "mean_degree_band": [7.2, 8.8],
+      "gamma": 2.758503,
+      "k_min": 4,
+      "k_max": 175
+    },
+    {
+      "graph_id": "powerlaw_cm_n10000_k8_r01",
+      "family": "powerlaw_cm",
+      "realization_id": 1,
+      "N": 10000,
+      "target_k": 8.305638,
+      "N_band": [9000, 11000],
+      "mean_degree_band": [7.2, 8.8],
+      "gamma": 2.668607,
+      "k_min": 4,
+      "k_max": 234
+    },
+    {
+      "graph_id": "powerlaw_cm_n20000_k8_r01",
+      "family": "powerlaw_cm",
+      "realization_id": 1,
+      "N": 20000,
+      "target_k": 7.59746,
+      "N_band": [18000, 22000],
+      "mean_degree_band": [7.2, 8.8],
+      "gamma": 2.849381,
+      "k_min": 4,
+      "k_max": 488
+    },
+    {
+      "graph_id": "powerlaw_cm_n40000_k8_r01",
+      "family": "powerlaw_cm",
+      "realization_id": 1,
+      "N": 40000,
+      "target_k": 8.03775,
+      "N_band": [36000, 44000],
+      "mean_degree_band": [7.2, 8.8],
+      "gamma": 2.373803,
+      "k_min": 3,
+      "k_max": 477
+    },
+    {
+      "graph_id": "random_geometric_n2500_k8_r01",
+      "family": "random_geometric",
+      "realization_id": 1,
+      "N": 2500,
+      "target_k": 8.0,
+      "N_band": [2250, 2750],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "random_geometric_n5000_k8_r01",
+      "family": "random_geometric",
+      "realization_id": 1,
+      "N": 5000,
+      "target_k": 8.0,
+      "N_band": [4500, 5500],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "random_geometric_n10000_k8_r01",
+      "family": "random_geometric",
+      "realization_id": 1,
+      "N": 10000,
+      "target_k": 8.0,
+      "N_band": [9000, 11000],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "random_geometric_n20000_k8_r01",
+      "family": "random_geometric",
+      "realization_id": 1,
+      "N": 20000,
+      "target_k": 8.0,
+      "N_band": [18000, 22000],
+      "mean_degree_band": [7.2, 8.8]
+    },
+    {
+      "graph_id": "random_geometric_n40000_k8_r01",
+      "family": "random_geometric",
+      "realization_id": 1,
+      "N": 40000,
+      "target_k": 8.0,
+      "N_band": [36000, 44000],
+      "mean_degree_band": [7.2, 8.8]
+    }
+  ]
+}

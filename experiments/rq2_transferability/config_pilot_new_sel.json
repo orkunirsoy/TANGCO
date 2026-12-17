@@ -1,0 +1,114 @@
+{
+  "experiment": "global_tangcopre_noise_pilot_new",
+  "results_root": "build/global",
+  "graphs": {
+    "train_root": "data/synthetic/curated_80_hubleaf/train",
+    "train_manifest": "configs/curated_synthetic_graphs_train_80_hubleaf.json",
+    "val_root": "data/synthetic/curated_80_hubleaf/validation",
+    "val_manifest": "configs/curated_synthetic_graphs_val_80_hubleaf.json"
+  },
+  "sampling": {
+    "load_dists": [
+      "uniform",
+      "pareto"
+    ],
+    "load_param_ranges": {
+      "uniform": [
+        0.4,
+        0.8
+      ],
+      "pareto": [
+        2.0,
+        3.0
+      ]
+    },
+    "budget_ratio_range": [
+      0.5,
+      1.0
+    ],
+    "load_mean": 250.0
+  },
+  "training": {
+    "anchors": [
+      "uniform",
+      "lrfsa"
+    ],
+    "train_seeds": [
+      0,
+      1,
+      2
+    ],
+    "val_seed": 456,
+    "iters": 10000,
+    "k_train": 32,
+    "k_val": 30,
+    "batch_size": 8,
+    "hidden": 64,
+    "mp_layers": 3,
+    "context_hidden": 32,
+    "lr": 0.001,
+    "sigma_start": 0.3,
+    "sigma_end": 0.1,
+    "lambda_delta": 0.0001,
+    "device": "cuda",
+    "val_every": 256,
+    "checkpoint_every": 256,
+    "early_stop_patience": 0,
+    "extended_features": true,
+    "max_draws": 20,
+    "snapshot_every": 1024,
+    "tasks_per_step": 4,
+    "adv_norm": true,
+    "lr_schedule": "cosine",
+    "lr_min": 0.0001,
+    "grad_clip": 5.0,
+    "ema_decay": 0.995
+  },
+  "eval": {
+    "load_dists": [
+      "uniform",
+      "pareto"
+    ],
+    "budget_ratio": 0.75,
+    "load_mean": 250.0,
+    "p_min": 0.0,
+    "p_max": 0.5,
+    "p_points": 101,
+    "k_eval": 100,
+    "attack_seed": 20261004,
+    "real_world": [
+      {
+        "family": "us_power",
+        "graph_type": "western_us_power",
+        "path": "data/real/power.gml"
+      },
+      {
+        "family": "oregon_as",
+        "graph_type": "oregon_as",
+        "path": "data/real/oregon1_010331.txt"
+      },
+      {
+        "family": "chicago_road",
+        "graph_type": "edgelist",
+        "path": "data/real/chicago_road.edgelist"
+      },
+      {
+        "family": "openflights",
+        "graph_type": "edgelist",
+        "path": "data/real/openflights.edgelist"
+      },
+      {
+        "family": "rocketfuel_as1221",
+        "graph_type": "edgelist",
+        "path": "data/real/rocketfuel_as1221.edgelist"
+      }
+    ],
+    "real_world_load_seeds": {
+      "us_power": 1042,
+      "oregon_as": 1043,
+      "chicago_road": 1044,
+      "openflights": 1048,
+      "rocketfuel_as1221": 1049
+    }
+  }
+}

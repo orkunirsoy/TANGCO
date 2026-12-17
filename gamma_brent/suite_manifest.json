@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "experiment": "gamma_brent_multistart",
+  "budget_ratio": 0.75,
+  "load_mean": 250.0,
+  "loads": ["uniform", "pareto"],
+  "training": {
+    "k_train": 32,
+    "train_seed": 0,
+    "p_grid_probe_k": 20,
+    "p_grid_probe_seed": 0,
+    "num_threads": 16
+  },
+  "eval": {
+    "p_min": 0.0,
+    "p_max": 0.5,
+    "p_points": 101,
+    "k_eval": 100,
+    "attack_seed": 999
+  },
+  "gamma_search": {
+    "gamma_lo": 0.25,
+    "gamma_hi": 1.25,
+    "n_starts": 5,
+    "maxiter_per_start": 20,
+    "xatol": 0.01
+  },
+  "graphs": {
+    "root": "data/synthetic/common_config",
+    "families": [
+      "er",
+      "powerlaw_cm",
+      "clustered_powerlaw_cm",
+      "core_periphery_dcsbm",
+      "random_geometric"
+    ],
+    "realizations": [9, 10],
+    "family_globs": {
+      "clustered_powerlaw_cm": "*Ctarget0p15*realization_{id:02d}.edgelist"
+    }
+  },
+  "real_world": [
+    {
+      "family": "us_power",
+      "graph_type": "western_us_power",
+      "path": "data/real/power.gml"
+    },
+    {
+      "family": "oregon_as",
+      "graph_type": "oregon_as",
+      "path": "data/real/oregon1_010331.txt"
+    },
+    {
+      "family": "chicago_road",
+      "graph_type": "edgelist",
+      "path": "data/real/chicago_road.edgelist"
+    },
+    {
+      "family": "openflights",
+      "graph_type": "edgelist",
+      "path": "data/real/openflights.edgelist"
+    },
+    {
+      "family": "rocketfuel_as1221",
+      "graph_type": "edgelist",
+      "path": "data/real/rocketfuel_as1221.edgelist"
+    }
+  ],
+  "load_seeds": {
+    "base": 1000,
+    "formula": "base + realization_id"
+  },
+  "real_world_load_seeds": {
+    "us_power": 1042,
+    "oregon_as": 1043,
+    "chicago_road": 1044,
+    "openflights": 1048,
+    "rocketfuel_as1221": 1049,
+    "default": 1042
+  },
+  "tangco_results_root": "results"
+}

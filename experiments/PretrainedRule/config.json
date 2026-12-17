@@ -1,0 +1,109 @@
+{
+  "experiment": "pretrained_additive_power",
+  "results_root": "experiments/PretrainedRule/results",
+  "formula": "additive_power",
+  "graphs": {
+    "train_root": "data/synthetic/curated_80_hubleaf/train",
+    "train_manifest": "configs/curated_synthetic_graphs_train_64_improved.json",
+    "val_root": "data/synthetic/curated_80_hubleaf/validation",
+    "val_manifest": "configs/curated_synthetic_graphs_val_64_improved.json"
+  },
+  "sampling": {
+    "load_dists": [
+      "uniform",
+      "pareto"
+    ],
+    "load_param_ranges": {
+      "uniform": [
+        0.4,
+        0.8
+      ],
+      "pareto": [
+        2.0,
+        3.0
+      ]
+    },
+    "budget_ratio_range": [
+      0.5,
+      1.0
+    ],
+    "load_mean": 250.0
+  },
+  "training": {
+    "anchors": [
+      "uniform",
+      "lrfsa"
+    ],
+    "train_seeds": [
+      0,
+      1,
+      2
+    ],
+    "val_seed": 456,
+    "max_fevals": 640000,
+    "sigma0": 0.2,
+    "exponent_hi": 3.0,
+    "k_train": 32,
+    "k_val": 30,
+    "val_every": 128,
+    "checkpoint_every": 128,
+    "early_stop_patience": 8,
+    "max_draws": 20,
+    "num_threads": 16,
+    "early_stop_min_delta": 0.0001,
+    "max_std": 2.0
+  },
+  "eval": {
+    "load_dists": [
+      "uniform",
+      "pareto",
+      "bimodal"
+    ],
+    "budget_ratios": [
+      0.5,
+      0.75,
+      1.0
+    ],
+    "load_mean": 250.0,
+    "p_min": 0.0,
+    "p_max": 0.5,
+    "p_points": 101,
+    "k_eval": 100,
+    "attack_seed": 999,
+    "real_world": [
+      {
+        "family": "us_power",
+        "graph_type": "western_us_power",
+        "path": "data/real/power.gml"
+      },
+      {
+        "family": "oregon_as",
+        "graph_type": "oregon_as",
+        "path": "data/real/oregon1_010331.txt"
+      },
+      {
+        "family": "chicago_road",
+        "graph_type": "edgelist",
+        "path": "data/real/chicago_road.edgelist"
+      },
+      {
+        "family": "openflights",
+        "graph_type": "edgelist",
+        "path": "data/real/openflights.edgelist"
+      },
+      {
+        "family": "rocketfuel_as1221",
+        "graph_type": "edgelist",
+        "path": "data/real/rocketfuel_as1221.edgelist"
+      }
+    ],
+    "real_world_load_seeds": {
+      "us_power": 1042,
+      "oregon_as": 1043,
+      "chicago_road": 1044,
+      "openflights": 1048,
+      "rocketfuel_as1221": 1049
+    },
+    "selection_seed": 20261004
+  }
+}

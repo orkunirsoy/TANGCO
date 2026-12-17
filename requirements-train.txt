@@ -1,0 +1,8 @@
+-r requirements.txt
+torch>=2.6
+numba>=0.59
+networkx>=3.0
+igraph>=0.11
+tqdm>=4.65
+pyyaml>=6.0
+cma>=3.3

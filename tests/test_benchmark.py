@@ -44,11 +44,9 @@ class Benchmark(unittest.TestCase):
         choices = []
         rows, _ = r.compute(choices)
         selected = [x for x in rows if x["instance"] != ""]
-        self.assertEqual(len(selected), 32)
-        self.assertEqual({x["case"] for x in rows if x["instance"] == ""},
-                         {"betweenness", "degree", "residual"})
+        self.assertEqual(len(selected), 62)
         picked = [x for x in choices if x["method"] == "instance"]
-        self.assertEqual(len(picked), 160)
+        self.assertEqual(len(picked), 310)
         for row in selected:
             seeds = [x for x in picked if (x["case"], x["network"]) == (row["case"], row["network"])]
             self.assertEqual({x["seed"] for x in seeds}, set(range(5)))
@@ -57,7 +55,7 @@ class Benchmark(unittest.TestCase):
     def test_partial_cascade_results_rejected(self):
         inputs = {name: r.read(name) for name in ("global", "instance", "random_trained_maxload")}
         row = next(x for x in inputs["instance"] if x["case"] == "degree")
-        row.update(selection_auc="0.2", anchor_validation_auc="0.1")
+        row["selection_auc"] = ""
         with patch.object(r, "read", side_effect=inputs.__getitem__):
             with self.assertRaisesRegex(ValueError, "Incomplete selection scores for degree"):
                 r.compute()

@@ -3,3 +3,17 @@ __pycache__/
 *.pyc
 .venv/
 .DS_Store
+data/real/
+.numba_cache/
+*.nbc
+*.nbi
+experiments/*/data/
+experiments/*/results*/
+experiments/*/cache/
+gamma_brent/results*/
+scalability/graphs/
+scalability/results/
+results/gnn_*/
+results/nognn_*/
+results/featdrop_*/
+results/cmaes_*/

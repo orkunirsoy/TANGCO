@@ -1,0 +1,82 @@
+{
+  "experiment": "e1_selection_timing",
+  "note": "Same ECE deploy-timing protocol as scalability/deploy_timing_manifest.json, plus the selection evaluations. Formula time, forward passes, and selection are measured in one job. Do not add a time from another machine to the July numbers.",
+  "hardware": {
+    "num_threads": 16,
+    "device": "cuda",
+    "preferred_cpu_class": "E5-2640 v4"
+  },
+  "timing": {
+    "n_reps": 30,
+    "n_eval_reps": 3,
+    "budget_ratio": 0.75,
+    "load_mean": 250.0,
+    "hidden": 64,
+    "mp_layers": 3,
+    "extended_features": true,
+    "p_min": 0.0,
+    "p_max": 0.5,
+    "p_points": 101,
+    "k_eval": 100,
+    "selection_attack_seed": 20261004,
+    "published_train_seed": "00"
+  },
+  "loads": [
+    "uniform",
+    "pareto"
+  ],
+  "load_seeds": {
+    "us_power": 1042,
+    "oregon_as": 1043,
+    "chicago_road": 1044,
+    "openflights": 1048,
+    "rocketfuel_as1221": 1049
+  },
+  "graphs_root": "scalability/graphs",
+  "jobs": [
+    {
+      "graph_id": "us_power",
+      "family": "real",
+      "display_name": "US grid",
+      "edgelist": "real/us_power.edgelist"
+    },
+    {
+      "graph_id": "oregon_as",
+      "family": "real",
+      "display_name": "Oregon AS",
+      "edgelist": "real/oregon_as.edgelist"
+    },
+    {
+      "graph_id": "chicago_road",
+      "family": "real",
+      "display_name": "Chicago",
+      "edgelist": "real/chicago_road.edgelist"
+    },
+    {
+      "graph_id": "openflights",
+      "family": "real",
+      "display_name": "OpenFlights",
+      "edgelist": "real/openflights.edgelist"
+    },
+    {
+      "graph_id": "rocketfuel_as1221",
+      "family": "real",
+      "display_name": "AS1221",
+      "edgelist": "real/rocketfuel_as1221.edgelist"
+    }
+  ],
+  "checkpoints": {
+    "tangco_pre": "results/gnn_phase1/transfer/multi_family_curated_improved/transfer_{load}_B075/anchor_{anchor}/train_seed_00/checkpoint.pt",
+    "global": "experiments/rq2_transferability/results/{anchor}_seed0/checkpoint.pt",
+    "learned_anchor": "experiments/Global_TANGCO_learned_anchor/results/learned_seed0/checkpoint.pt"
+  },
+  "stored_allocations": {
+    "instance": "results/gnn_{load}_B075/{graph_id}/anchor_{anchor}/train_seed_00/best_S.npy",
+    "nognn": "results/nognn_{load}_B075/{graph_id}/anchor_{anchor}/train_seed_00/best_S.npy"
+  },
+  "prior_timing": {
+    "deploy_summary": "scalability/results/deploy_timing_summary.csv",
+    "instance_summary": "scalability/results/real5_timing_summary.csv",
+    "note": "Read only, as a sanity check and as the training-time estimates. Instance and No-GNN training are not re-run."
+  }
+}

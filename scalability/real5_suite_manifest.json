@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "design": "real5_paper_networks_timing",
+  "design_seed": 20260723,
+  "note": "Five real-world networks from the KDD manuscript. Same training knobs as size_suite_manifest.json.",
+  "training": {
+    "iters": 50,
+    "warmup_discard": 3,
+    "batch_size": 32,
+    "k_train": 10,
+    "k_val": 30,
+    "budget_ratio": 0.75,
+    "load_dist": "uniform",
+    "anchor": "uniform",
+    "train_seed": 0,
+    "early_stop_patience": 0,
+    "num_threads": 16,
+    "preferred_cpu_class": "E5-2640 v4"
+  },
+  "jobs": [
+    {
+      "graph_id": "us_power",
+      "family": "real",
+      "display_name": "US grid",
+      "N": 4941,
+      "source": {
+        "graph_type": "western_us_power",
+        "path": "data/real/power.gml"
+      }
+    },
+    {
+      "graph_id": "oregon_as",
+      "family": "real",
+      "display_name": "Oregon AS",
+      "N": 10670,
+      "source": {
+        "graph_type": "oregon_as",
+        "path": "data/real/oregon1_010331.txt"
+      }
+    },
+    {
+      "graph_id": "chicago_road",
+      "family": "real",
+      "display_name": "Chicago",
+      "N": 12979,
+      "source": {
+        "graph_type": "edgelist",
+        "path": "data/real/chicago_road.edgelist"
+      }
+    },
+    {
+      "graph_id": "openflights",
+      "family": "real",
+      "display_name": "OpenFlights",
+      "N": 3188,
+      "source": {
+        "graph_type": "edgelist",
+        "path": "data/real/openflights.edgelist"
+      }
+    },
+    {
+      "graph_id": "rocketfuel_as1221",
+      "family": "real",
+      "display_name": "AS1221",
+      "N": 3515,
+      "source": {
+        "graph_type": "edgelist",
+        "path": "data/real/rocketfuel_as1221.edgelist"
+      }
+    }
+  ]
+}

@@ -4,12 +4,13 @@ from statistics import mean
 
 ANCHORS = ("uniform", "lrfsa")
 HEURISTICS = ("uniform", "degree", "load", "lrfsa")
-SEEDS = {"instance": 5, "global": 3, "rule": 5, "nognn": 5, "family": 5}
+SEEDS = {"instance": 5, "global": 3, "rule": 5, "nognn": 5, "family": 5,
+         "pretrained_pla": 3, "cmaes": 5, "fixed_grid": 5, "one_round": 5}
 FIGURE_METHODS = ("instance", "global", "rule", "nognn")
 
 
 def fallback(row):
-    return row["method"] in ("instance", "nognn") and (
+    return row["method"] in ("instance", "nognn", "cmaes", "fixed_grid", "one_round") and (
         float(row["validation_auc"]) <= float(row["anchor_validation_auc"])
     )
 

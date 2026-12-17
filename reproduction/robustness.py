@@ -27,14 +27,9 @@ def compute(choices_out=None, intervals_out=None):
     expected = {(c,n) for c in CASES for n in (["chicago_road"] if c.startswith("chicago") else [*SYN,*REAL])}
     if set(glob)!=expected or set(inst)!=expected:
         raise ValueError("Incomplete robustness grid")
-    ready = set()
-    for case in CASES:
-        present = {bool(row[field].strip())
-                   for (setting, _), records in inst.items() if setting == case
-                   for row in records for field in ("selection_auc", "anchor_validation_auc")}
-        if present == {True}:
-            ready.add(case)
-        elif present != {False} or case not in {"betweenness", "degree", "residual"}:
+    for (case, _), records in inst.items():
+        if any(not row[field].strip() for row in records
+               for field in ("selection_auc", "anchor_validation_auc", "best_val_auc")):
             raise ValueError(f"Incomplete selection scores for {case}")
     raw = read("random_trained_maxload")
     attack = {(r["network"],r["anchor"],int(r["seed"])):float(r["auc"]) for r in raw}
@@ -55,17 +50,15 @@ def compute(choices_out=None, intervals_out=None):
         h = {r["candidate"]:float(r["report_auc"]) for r in rows if r["method"]=="heur"}
         if any(abs(float(r[b])-h[b])>1e-10 for r in local for b in HEURISTICS):
             raise ValueError("Heuristic AUCs do not match")
-        scored = case in ready
-        candidates = []
-        for r in local:
-            if scored:
-                candidates.append(dict(method="instance",seed=r["seed"],candidate=r["anchor"],
-                                       selection_auc=r["selection_auc"],report_auc=r["auc"],
-                                       validation_auc=r["best_val_auc"],
-                                       anchor_validation_auc=r["anchor_validation_auc"]))
-        methods = ("global","instance") if scored else ("global",)
-        values, audit = select(rows+candidates,methods,with_tlr=False)
-        values.setdefault("instance","")
+        candidates = [
+            dict(method="instance", seed=r["seed"], candidate=r["anchor"],
+                 selection_auc=r["selection_auc"], report_auc=r["auc"],
+                 validation_auc=r["best_val_auc"],
+                 anchor_validation_auc=r["anchor_validation_auc"])
+            for r in local
+        ]
+        methods = ("global", "instance")
+        values, audit = select(rows + candidates, methods, with_tlr=False)
         if choices_out is not None:
             for method,seed,pick,used,auc in audit:
                 choices_out.append(dict(case=case,network=net,method=method,seed=seed,
@@ -89,9 +82,7 @@ def compute(choices_out=None, intervals_out=None):
     summary = []
     for case in CASES:
         group = [r for r in results if r["case"]==case]
-        metrics = ["global","instance_uniform","instance_lrfsa"]
-        if group[0]["instance"] != "":
-            metrics.append("instance")
+        metrics = ["global", "instance_uniform", "instance_lrfsa", "instance"]
         if case=="maxload":
             metrics.append("random_trained")
         for method in metrics:
@@ -123,9 +114,9 @@ if __name__=="__main__":
     for case, label in zip(CASES, labels):
         group = [r for r in summary if r["case"]==case]
         scores = {r["method"]:r["mean_auc"] for r in group}
-        vals = [group[0]["mean_heur"]] + [scores.get(k) for k in
+        vals = [group[0]["mean_heur"]] + [scores[k] for k in
                 ("global","instance")]
-        fields = [label,str(group[0]["n"])] + ["" if x is None else f"{x:.4f}" for x in vals]
+        fields = [label,str(group[0]["n"])] + [f"{x:.4f}" for x in vals]
         lines.append(" & ".join(fields) + r" \\")
     lines.append(r"\bottomrule\end{tabular}")
     (OUT/"robustness.tex").write_text("\n".join(lines)+"\n")
