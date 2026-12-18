@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Empirical load pools for E7, and the Chicago node-id map.
+"""Domain-derived load pools for E7, and the Chicago node-id map.
 
 Reads raw files already downloaded under data/raw/. Writes pools, figures,
 and the mapping report under results/. Does not modify anything outside

@@ -1,0 +1,7 @@
+run,iterations,device,seconds
+lrfsa_seed0,10000,Tesla T4,76087.07704543509
+lrfsa_seed1,10000,Tesla T4,43032.40759926848
+lrfsa_seed2,10000,Tesla T4,60716.3410246931
+uniform_seed0,10000,Tesla T4,70425.14358348865
+uniform_seed1,10000,Tesla T4,72203.46230964921
+uniform_seed2,10000,Tesla T4,75969.64497881569

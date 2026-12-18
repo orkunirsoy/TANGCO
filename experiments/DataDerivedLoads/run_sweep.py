@@ -63,7 +63,7 @@ def main() -> None:
         }.items()
         if value is not None
     }
-    print(f"Empirical loads from {manifest_path.name}")
+    print(f"Domain-derived loads from {manifest_path.name}")
     run_manifest(
         manifest_path,
         project_root,

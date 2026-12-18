@@ -1,4 +1,4 @@
-"""Empirical load pools for the E7 sweeps.
+"""Domain-derived load pools for the E7 sweeps.
 
 The saved pools are the positive source values, rescaled to mean 250, clipped
 at 1, and rescaled to mean 250 again. A graph draw is an i.i.d. sample from
@@ -49,7 +49,7 @@ def build_sampling_pools() -> None:
 
 def load_pool(dist: str) -> np.ndarray:
     if dist not in POOL_NAMES:
-        raise ValueError(f"unknown empirical load distribution {dist!r}")
+        raise ValueError(f"unknown domain-derived load distribution {dist!r}")
     path = POOL_DIR / POOL_NAMES[dist]
     if not path.is_file():
         build_sampling_pools()

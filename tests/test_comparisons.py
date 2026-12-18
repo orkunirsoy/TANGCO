@@ -2,7 +2,8 @@ import unittest
 from statistics import median
 
 from reproduction import comparisons
-from reproduction.figures.figure_1 import aggregate, evaluate, NETWORKS, rows
+from reproduction.figures.deadlines import aggregate
+from reproduction.figures.figure_1 import evaluate, NETWORKS, rows
 
 
 class Comparisons(unittest.TestCase):

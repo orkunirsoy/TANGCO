@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage[margin=0.6in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{booktabs,graphicx}
+\newcommand{\method}{\textsc{TANGCO}}
+\newcommand{\methodpre}{\method\textsuperscript{pre}}
+\newcommand{\tlr}{\textsc{T-LR}}
+\newcommand{\showtable}[2]{\par\medskip\textbf{Table #1. #2}\par\smallskip
+\begingroup\footnotesize\setlength{\tabcolsep}{3pt}\input{table_#1.tex}\par\endgroup}
+\begin{document}
+\centering
+\showtable{1}{AUC gain over Heur.* (percentage change in parentheses)}
+\smallskip
+\footnotesize A dagger denotes an inconclusive real-network comparison. $\approx 0$ denotes rounding to zero.\par
+\showtable{2}{Transfer under uniform loads}
+\showtable{3}{Pretrained policy versus Heur.*}
+\newpage
+\showtable{4}{Free-vector optimization}
+\showtable{5}{Sensitivity to cascade assumptions}
+\showtable{6}{Fitted rules under uniform loads}
+\showtable{7}{PLA versus instance TANGCO}
+\newpage
+\showtable{8}{AUC by initialization}
+\showtable{9}{Message-passing depth with the Equal anchor}
+\end{document}

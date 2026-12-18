@@ -1,8 +1,10 @@
 # Run the experiments
 
-Run the commands from the repository root with the [training environment](../README.md#use-global) active. Use `export PYTHONPATH="$PWD/src:$PWD"`. Only the real network runs and load variants need [external data](../data/README.md). For CUDA training, install a CUDA-enabled PyTorch build. Timings depend on the hardware and thread counts.
+Run the commands from the repository root with the [training environment](../README.md#use-tangcopre) active. Use `export PYTHONPATH="$PWD/src:$PWD"`. Only the real network runs and load variants need [external data](../data/README.md). For CUDA training, install a CUDA-enabled PyTorch build. Timings depend on the hardware and thread counts.
 
 The CPU checks used Python 3.12, PyTorch 2.12, NumPy 2.4.6, SciPy 1.18.1, Numba 0.65.1, NetworkX 3.6.1 and cma 4.6.0. Fresh training can differ from the archived GPU runs. In particular, some cma versions randomize an input seed of zero. The stored scores and fitted coefficients are the reference for the paper.
+
+The section numbers follow the final manuscript. Directory names retain their original numbering. RQ3 uses `rq4_gain_attribution` and the robustness scripts, RQ4 uses `rq5_rule_discovery`, and RQ5 uses `rq3_computational_cost`. Global denotes TANGCOpre.
 
 ## RQ1. Instance training and selection
 
@@ -63,7 +65,7 @@ done
 
 Use `python3 experiments/SelectionSplit/run_selection.py --stored-root build/cross/transfer_uniform_B075 --results-root build/selection` on each transfer output directory to rescore the saved candidates. Select within a seed using the same independent selection protocol as RQ1. Use the released transfer CSVs for exact regeneration.
 
-## RQ3. Computational cost
+## RQ5. Computational cost
 
 Use a dedicated CUDA host with 16 CPU threads. The original accelerator was a Tesla T4. Add `--only us_power` to time one network. The runner refuses busy hosts by default. Run each command on an idle machine.
 
@@ -79,9 +81,9 @@ python3 scalability/prepare_real5_graphs.py
 python3 scalability/run_train_timing.py --manifest scalability/real5_suite_manifest.json --threads 16
 ```
 
-The timing runner writes `timing.json` and `points.json` under `build/timing/`. Keep repeats separate. The published T-LR curve uses the median-duration repeat on Oregon AS and AS1221 and retains both quality flags. For the published plot use `python3 reproduction/figures/figure_1.py`. The time to finish all targets differs from mean runtime. The weights-only checkpoint files in this release are smaller than the original training files, so cold load time can change.
+The timing runner writes `timing.json` and `points.json` under `build/timing/`. Keep repeats separate. The published T-LR point uses the median-duration repeat on Oregon AS and AS1221 and retains both quality flags. For the published plot use `python3 reproduction/figures/figure_1.py`. The time to finish all targets differs from mean runtime. The weights-only checkpoint files in this release are smaller than the original training files, so cold load time can change.
 
-## RQ4. Free vectors and depth
+## RQ3. Free vectors and depth
 
 ```sh
 python3 experiments/rq4_gain_attribution/run.py free
@@ -90,7 +92,7 @@ python3 experiments/rq4_gain_attribution/run.py depth
 
 Append `--dry-run` to list jobs. The depth experiment holds each anchor fixed and uses only own load and degree. Run just one cell by substituting `configs/featdrop_K0_uniform_B075.json` in the RQ1 example. For free vectors use `nognn_uniform_B075.json` or `cmaes_uniform_B075.json` under configs.
 
-## RQ5. Local rules
+## RQ4. Local rules
 
 ```sh
 python3 gamma_brent/run.py --dry-run

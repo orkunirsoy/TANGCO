@@ -27,4 +27,13 @@ apply LCC at load time in `tangco.experiment.build_graph`).
 Synthetic graphs under `data/synthetic/` were generated for this project and are
 covered by the repository MIT license.
 
-The experiment scripts and simulator adapt the authors' earlier anonymous TANGCO implementation. The original MIT notice is retained. Configuration files now refer to this repository's data paths. The two additional load sources are described in [data/README.md](data/README.md).
+The experiment scripts and simulator adapt the authors' earlier anonymous TANGCO implementation. The original MIT notice is retained. Configuration files now refer to this repository's data paths.
+
+## Domain-derived loads
+
+The [data preparation scripts](data/README.md) retrieve these inputs separately. Their original terms apply. The repository contains the processing code and experiment scores.
+
+- **Chicago Regional (TNTP).** The Chicago Area Transportation Study provided the [network and demand data](https://github.com/bstabler/TransportationNetworks/tree/d1639b4ef218c17928ba573e806ddf8ba5e7ae6d/chicago-regional). We sum incoming equilibrium flows at each node, sample from the positive loads, and also match the loads to Chicago road nodes for the location-specific tests. The [TNTP terms](https://github.com/bstabler/TransportationNetworks#license) limit use to academic research and require source acknowledgment. Cite Transportation Networks for Research Core Team, *Transportation Networks for Research*, https://github.com/bstabler/TransportationNetworks, accessed December 18, 2026.
+- **ACTIVSg10k.** We sample positive real-power demands from the [synthetic MATPOWER case](https://github.com/MATPOWER/matpower/blob/a3a6d8241ef594244c93c14ea49e825c171c2e1b/data/case_ACTIVSg10k.m). Copyright 2017 A. B. Birchfield, T. Xu, K. M. Gegner, K. S. Shetye and T. J. Overbye. The case uses [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Cite Birchfield et al., [Grid Structural Characteristics as Validation Criteria for Synthetic Networks](https://doi.org/10.1109/TPWRS.2016.2616385), IEEE Transactions on Power Systems 32(4), 3258–3265, 2017.
+
+For both sampled distributions we normalize positive values to mean 250, apply a floor of 1 and rescale. The Chicago mapping uses the road archive listed above.
