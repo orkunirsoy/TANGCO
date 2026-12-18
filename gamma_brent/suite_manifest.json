@@ -34,7 +34,7 @@
       "core_periphery_dcsbm",
       "random_geometric"
     ],
-    "realizations": [9, 10],
+    "realizations": [1, 9, 10],
     "family_globs": {
       "clustered_powerlaw_cm": "*Ctarget0p15*realization_{id:02d}.edgelist"
     }

@@ -105,7 +105,7 @@ done
 python3 experiments/rq5_rule_discovery/select_rule.py
 ```
 
-The first sweep fits T-LR. The nested loop fits six-parameter PLA on each target. For a short PLA test, use one seed and add `--only er:1 --max-fevals 10 --results-root build/pla_smoke`. The additive_power identifier is the original configuration name for PLA.
+The first sweep fits T-LR. To rerun only the ten synthetic fits for the appendix, use `python3 gamma_brent/run.py --threads 8 --only er:01 powerlaw_cm:01 clustered_powerlaw_cm:01 core_periphery_dcsbm:01 random_geometric:01`. The nested loop fits six-parameter PLA on each target. For a short PLA test, use one seed and add `--only er:1 --max-fevals 10 --results-root build/pla_smoke`. The additive_power identifier is the original configuration name for PLA.
 
 For pretrained PLA, run `python3 experiments/PretrainedRule/train.py --anchor uniform --seed 0` and then `python3 experiments/PretrainedRule/eval_to_real.py --anchor uniform --seed 0` for each anchor and seeds 0–2. To evaluate supplied parameters without training, copy the six directories from `checkpoints/pretrained_pla/` into a fresh `build/pretrained_pla/` and pass `--results-root build/pretrained_pla` to the evaluation script. The original 64-graph inventories select a subset of the bundled graphs.
 

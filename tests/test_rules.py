@@ -8,12 +8,20 @@ from tangco.rules import pla, tlr
 class Rules(unittest.TestCase):
     def test_matched_targets(self):
         intervals = []
-        data, selected = rules.compare(intervals)
+        breakdown = {}
+        data, selected = rules.compare(intervals, breakdown)
         self.assertEqual((len(data), len(selected)), (110, 450))
         fig, _ = evaluate()
         shared = [r for r in data if r["pla"] != "" and r["tlr"] != ""]
-        self.assertEqual(len(shared), 10)
+        self.assertEqual(len(shared), 20)
+        self.assertEqual(len(breakdown), 20)
+        self.assertEqual(len(intervals), 390)
         for row in shared:
+            values = breakdown[row["load"], row["network"]]
+            self.assertEqual(len(values), 11)
+            self.assertEqual(values["tlr", "fixed"], row["tlr"])
+            if row["realization"]:
+                continue
             ref = fig[row["load"], row["network"]]
             for m in ("heur", "global", "tlr", "instance", "pla"):
                 self.assertAlmostEqual(row[m], ref["rule" if m == "pla" else m], places=12)
@@ -26,7 +34,7 @@ class Rules(unittest.TestCase):
                 self.assertEqual((row["mean_wins"], row["mean_ties"], row["mean_losses"]), (18, 3, 24))
         for row in data:
             if row["realization"] == "01":
-                self.assertEqual(row["tlr"], "")
+                self.assertEqual(row["tlr"] != "", row["load"] in rules.PAIR and row["budget"] == .75)
             if row["realization"] in ("09","10"):
                 self.assertEqual(row["pla"], "")
 

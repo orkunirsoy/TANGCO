@@ -138,10 +138,12 @@ For the nonlinear analysis, run `Rscript --vanilla reproduction/nonlinear.R` aft
 
 ### How well do the rules perform?
 
-- T-LR fits a single exponent per target by bounded Brent searches on five equal subintervals of [0.25, 1.25]. The search uses training failures. `tlr.csv` records the exponent and reporting AUC. It covers uniform and Pareto loads at budget ratio 0.75 on real networks and synthetic realizations 9 and 10.
+- T-LR fits a single exponent per target by bounded Brent searches on five equal subintervals of [0.25, 1.25]. The search uses training failures. `tlr.csv` records the exponent and reporting AUC. It covers uniform and Pareto loads at budget ratio 0.75 on real networks and synthetic realizations 01, 09 and 10.
 - PLA (Parametric Local Allocation) raises risk, degree and load to powers a, b and c. It normalizes each vector separately and mixes the shares with nonnegative weights alpha, beta and gamma that sum to one. Multiplying by the budget gives the final allocation. T-LR is the special case with all weight on risk. CMA-ES fits PLA directly on each target. The rules use simulator rewards, not regression coefficients from TANGCO.
 - `pla.csv` contains parameters and scores for two training bands and five seeds in each of 90 conditions. Choose the band separately per seed on 20261004 and average the selected AUCs on 999. `selected_pla.csv` lists the winning parameters. See `src/tangco/rules.py` for both allocation functions.
-- `comparison.csv` joins these scores to RQ1 and RQ2 by graph, realization, load and budget. `global_r01.csv` adds the global scores for synthetic realization 1 used by PLA. Only ten real-network conditions have both fitted rules. A blank indicates that the rule has no matching result in this evaluation. `summary.csv` compares each rule to the reference methods on its own grid. The per-condition bounds and classifications are in `intervals.csv`.
+- `comparison.csv` joins these scores to RQ1 and RQ2 by graph, realization, load and budget. `global_r01.csv` adds the global scores for synthetic realization 1 used by PLA. Both fitted rules cover the same ten real and ten synthetic conditions at budget ratio 0.75 under uniform and Pareto loads. For T-LR, the synthetic summary keeps realizations 09 and 10 together and reports realization 01 separately as `synthetic_r01`. A blank indicates that the rule has no matching result in this evaluation. `summary.csv` compares each rule to the reference methods on its own grid. The per-condition bounds and classifications are in `intervals.csv`.
+
+- `build/rules/table_anchors.tex` is the appendix table for the 20 matched conditions. It reports all four heuristics, T-LR and the mean for each initialization before choosing between candidates. PLA starts with equal weights on normalized risk, degree and load or with LR-FSA.
 
 ## Robustness checks
 

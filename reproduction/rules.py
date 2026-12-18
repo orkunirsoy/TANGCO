@@ -10,18 +10,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from reproduction.effectiveness import ROOT, SYN, REAL, LOADS, BUDGETS, cells, save
 from reproduction.transfer import key, read
 from tangco.evaluation.intervals import counts, interval
-from tangco.evaluation import select
+from tangco.evaluation import ANCHORS, HEURISTICS, fallback, select
 
 OUT = ROOT / "build/rules"
 PAIR = ("uniform", "pareto")
 
 
-def compare(intervals_out=None):
+def compare(intervals_out=None, breakdown=None):
     groups = defaultdict(list)
     pla = {(n, "01" if n in SYN else "", l, b)
            for n in (*SYN, *REAL) for l in LOADS for b in BUDGETS}
     tlr = {(n, r, l, .75) for n in (*SYN, *REAL) for l in PAIR
-           for r in (("09", "10") if n in SYN else ("",))}
+           for r in (("01", "09", "10") if n in SYN else ("",))}
     for row in read("effectiveness/scores"):
         if key(row) in pla | tlr:
             groups[key(row)].append(row)
@@ -47,6 +47,16 @@ def compare(intervals_out=None):
             raise ValueError(target)
         methods = ("global", "instance") + (("rule",) if target in pla else ())
         result, audit = select(rows, methods, with_tlr=target in tlr)
+        if breakdown is not None and target in pla and target in tlr:
+            heur = {x["candidate"]: float(x["report_auc"]) for x in rows if x["method"] == "heur"}
+            values = {("heur", a): heur[a] for a in HEURISTICS}
+            values["tlr", "fixed"] = result["tlr"]
+            for method in methods:
+                for a in ANCHORS:
+                    values[method, a] = mean(
+                        heur[a] if fallback(x) else float(x["report_auc"])
+                        for x in rows if x["method"] == method and x["candidate"] == a)
+            breakdown[l, n] = values
         ident = dict(network=n, realization=r, load=l, budget=b)
         if intervals_out is not None:
             samples = {"heur":result["heur"]}
@@ -110,16 +120,54 @@ def fits():
 
 def comparisons(scores, intervals):
     for rule in ("tlr", "pla"):
-        for target, networks in (("real", REAL), ("synthetic", SYN)):
-            group = [r for r in scores if r["network"] in networks and r[rule] != ""]
+        groups = {"real": ("",), "synthetic": ("01",)}
+        if rule == "tlr":
+            # Keep the original synthetic comparison on the transfer test graphs.
+            groups.update(synthetic=("09", "10"), synthetic_r01=("01",))
+        for target, realizations in groups.items():
+            group = [r for r in scores if r["realization"] in realizations and r[rule] != ""]
             for other in ("heur", "global", "instance"):
                 delta = [r[rule] - r[other] for r in group]
                 yield dict(rule=rule, target=target, reference=other, n=len(delta),
                            mean_auc=mean(r[rule] for r in group),
                            reference_auc=mean(r[other] for r in group),
                            mean_delta=mean(delta),
-                           **counts([r for r in intervals if r["network"] in networks
+                           **counts([r for r in intervals if r["realization"] in realizations
                                      and r["rule"] == rule and r["reference"] == other]))
+
+
+def anchor_table(breakdown):
+    networks = {**SYN, **REAL}
+    lines = [r"""\begin{table*}[t]
+\centering
+\caption{\textbf{AUC by network and initialization at $b=0.75$.} We use realization 01 of each synthetic family. We report one score per heuristic and one fitted T-LR rule per network and load. For each variant we average three seeds for TANGCO\textsuperscript{pre} and five for TANGCO and PLA before candidate selection. PLA starts from either a balanced mixture of normalized local risk, degree and load (equal weights) or the LR-FSA allocation.}
+\label{tab:anchor_breakdown}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrrrrrrr@{}}
+\toprule
+& & \multicolumn{5}{c}{Synthetic families} & \multicolumn{5}{c}{Real network topologies}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+Method & Variant & """ + " & ".join(networks.values()) + r"\\"]
+    sections = [
+        ("heur", "Heuristic", HEURISTICS, ("Equal", "Degree", "Load", "LR-FSA")),
+        ("global", r"TANGCO\textsuperscript{pre}", ANCHORS, ("Equal", "LR-FSA")),
+        ("instance", "TANGCO", ANCHORS, ("Equal", "LR-FSA")),
+        ("tlr", "T-LR", ("fixed",), ("---",)),
+        ("rule", "PLA", ANCHORS, ("Balanced", "LR-FSA")),
+    ]
+    for load in PAIR:
+        lines.append(r"\midrule\multicolumn{12}{@{}l}{\textit{" + load.title() + r" loads}}\\")
+        for method, label, candidates, variants in sections:
+            if method != "heur":
+                lines.append(r"\addlinespace[3pt]")
+            for candidate, variant in zip(candidates, variants):
+                values = [f"{breakdown[load, n][method, candidate]:.4f}".removeprefix("0")
+                          for n in networks]
+                lines.append(" & ".join([label, variant, *values]) + r"\\")
+                label = ""
+    lines.extend([r"\bottomrule", r"\end{tabular*}", r"\end{table*}"])
+    return "\n".join(lines) + "\n"
 
 
 def preview(scores, summary):
@@ -148,7 +196,8 @@ def preview(scores, summary):
 
 if __name__ == "__main__":
     intervals = []
-    scores, params = compare(intervals)
+    breakdown = {}
+    scores, params = compare(intervals, breakdown)
     save("intervals", intervals, OUT)
     summary = fits()
     save("comparison", scores, OUT)
@@ -156,3 +205,4 @@ if __name__ == "__main__":
     save("selected_pla", params, OUT)
     save("fits", summary, OUT)
     preview(scores, summary)
+    (OUT / "table_anchors.tex").write_text(anchor_table(breakdown))
